@@ -185,6 +185,51 @@ claude /unity-code-review abc123,def456,ghi789
 - **性能影响**: 中等
 ```
 
+## 报告保存
+
+**所有审查报告都会自动保存为 markdown 文件！**
+
+### 保存位置
+报告保存在 `reviews/` 目录下，文件名根据输入类型自动生成：
+
+**Commit ID 审查：**
+```
+reviews/review_abc123d_20260114.md
+```
+- 使用 commit ID 的前 7 位
+- 添加日期后缀（YYYYMMDD 格式）
+
+**自然语言查询：**
+```
+reviews/review_latest-commit_20260114.md
+```
+- 自然语言会被转换为文件名安全的格式
+
+**批量审查：**
+```
+reviews/review_batch_3commits_20260114.md
+```
+- 显示审查的 commit 数量
+
+**本地工程分析：**
+```
+reviews/review_local_full-project_20260114.md
+reviews/review_local_Assets-Scripts-Combat_20260114.md
+```
+- 包含分析的路径描述
+
+### 使用示例
+
+```bash
+# 审查 commit
+/unity-code-review abc123def
+
+# 执行完成后会显示：
+# ✅ 审查报告已保存: reviews/review_abc123d_20260114.md
+```
+
+所有报告都可以在 `reviews/` 目录中找到，方便后续查看和分享。
+
 ## 审查规则
 
 这个 skill 会检查以下内容：
@@ -357,15 +402,6 @@ Claude 会列出所有匹配的 commits，你可以选择：
 ```bash
 /unity-code-review abc123 重点关注性能问题
 /unity-code-review abc123 只检查内存泄漏
-```
-
-### 保存报告
-
-审查报告会自动保存在：
-```
-reviews/
-├── YYYY-MM-DD_commit-id.md
-└── YYYY-MM-DD_commit-id.json
 ```
 
 ## 故障排除

@@ -303,6 +303,111 @@ python scripts/analyze_local.py --file Assets/Scripts/PlayerController.cs
 本次提交实现了角色移动系统，整体代码质量良好，但存在一处严重的性能问题需要立即修复。建议在合并前解决所有 Critical 级别的问题。
 ```
 
+### Step 4: 保存审查报告
+
+生成审查报告后，**必须**将报告保存为 markdown 文件：
+
+#### 4.1 确定文件名
+
+根据输入类型生成合适的文件名：
+
+**情况 1: Commit ID 输入**
+```
+格式: review_<commit-short-id>_<date>.md
+示例: review_abc123d_20260114.md
+```
+- 使用 commit ID 的前 7 位
+- 添加当前日期（YYYYMMDD 格式）
+
+**情况 2: 自然语言查询输入**
+```
+格式: review_<sanitized-query>_<date>.md
+示例: review_latest-commit_20260114.md
+```
+- 将自然语言转换为文件名安全的格式：
+  - 中文转拼音或使用英文描述（如"最近的提交" → "latest-commit"）
+  - 空格替换为连字符 `-`
+  - 移除特殊字符，只保留字母、数字、连字符
+  - 限制长度在 50 字符以内
+
+**情况 3: 批量审查**
+```
+格式: review_batch_<count>commits_<date>.md
+示例: review_batch_3commits_20260114.md
+```
+
+**情况 4: 本地工程分析**
+```
+格式: review_local_<path-name>_<date>.md
+示例: review_local_full-project_20260114.md
+示例: review_local_combat-module_20260114.md
+```
+
+#### 4.2 创建保存目录
+
+使用 Bash 工具确保 `reviews/` 目录存在：
+
+```bash
+mkdir -p reviews
+```
+
+#### 4.3 保存报告文件
+
+使用 Write 工具将生成的完整报告保存到文件：
+
+```bash
+# 保存路径示例
+reviews/review_abc123d_20260114.md
+```
+
+#### 4.4 确认保存成功
+
+保存后向用户显示：
+```
+✅ 审查报告已保存: reviews/review_abc123d_20260114.md
+```
+
+#### 文件名生成示例
+
+```python
+# 伪代码示例（供参考）
+import re
+from datetime import datetime
+
+def generate_filename(input_type, input_value):
+    date_str = datetime.now().strftime("%Y%m%d")
+
+    if input_type == "commit_id":
+        # 使用 commit ID 前7位
+        short_id = input_value[:7]
+        return f"review_{short_id}_{date_str}.md"
+
+    elif input_type == "natural_language":
+        # 清理自然语言输入
+        sanitized = input_value.lower()
+        sanitized = re.sub(r'[^\w\s-]', '', sanitized)  # 移除特殊字符
+        sanitized = re.sub(r'\s+', '-', sanitized)       # 空格转连字符
+        sanitized = sanitized[:50]                       # 限制长度
+        return f"review_{sanitized}_{date_str}.md"
+
+    elif input_type == "batch":
+        count = len(input_value)
+        return f"review_batch_{count}commits_{date_str}.md"
+
+    elif input_type == "local":
+        path_name = input_value.replace('/', '-').replace('\\', '-')
+        path_name = path_name[:50]
+        return f"review_local_{path_name}_{date_str}.md"
+```
+
+#### 重要提示
+
+1. **始终保存报告** - 每次生成报告后都必须保存，不要跳过此步骤
+2. **路径使用** - 保存到 `reviews/` 子目录，保持工作目录整洁
+3. **文件名唯一性** - 使用日期确保不会覆盖同一天的其他报告（如果需要，可添加时间戳）
+4. **字符安全** - 确保文件名不包含操作系统不支持的特殊字符
+5. **用户反馈** - 保存后明确告知用户文件路径，方便查看
+
 #### 本地工程分析报告格式：
 
 ```markdown
@@ -677,6 +782,11 @@ Claude: 正在获取 commit 信息...
 正在分析代码变更...
 
 [生成完整的审查报告]
+
+正在保存报告...
+[创建 reviews 目录并保存]
+
+✅ 审查报告已保存: reviews/review_a1b2c3d_20260114.md
 ```
 
 ### 示例 2: 自然语言搜索 + 自动化（GitLab）
@@ -692,6 +802,10 @@ Claude: 正在搜索相关 commits...
 正在分析代码变更...
 
 [生成完整的审查报告]
+
+正在保存报告...
+
+✅ 审查报告已保存: reviews/review_b2c3d4e_20260114.md
 ```
 
 ### 示例 2.1: 批量审查多个 Commits（自动化）
@@ -708,6 +822,10 @@ Claude: 正在批量处理 3 个 commits...
 批量审查完成，正在生成综合报告...
 
 [生成包含 3 个 commits 的批量审查报告]
+
+正在保存报告...
+
+✅ 审查报告已保存: reviews/review_batch_3commits_20260114.md
 ```
 
 ### 示例 2.2: 自动审查所有搜索结果
@@ -722,9 +840,13 @@ Claude: 正在搜索上周的所有提交...
 正在批量处理...
 [运行 batch_review.py]
 
-批量审查报告已生成: reviews/batch_review_20260111_153000.md
+批量审查完成，正在生成综合报告...
 
 [显示批量审查摘要]
+
+正在保存报告...
+
+✅ 审查报告已保存: reviews/review_batch_12commits_20260114.md
 ```
 
 ### 示例 3: 分析整个本地项目
@@ -754,6 +876,10 @@ Claude: 正在分析本地 Unity 项目...
 - 模块化评分: 7.5/10
 
 [生成完整的项目审查报告]
+
+正在保存报告...
+
+✅ 审查报告已保存: reviews/review_local_full-project_20260114.md
 ```
 
 ### 示例 4: 分析指定目录
@@ -774,6 +900,10 @@ Combat 模块分析：
 💡 WeaponController.cs - 建议使用对象池管理子弹
 
 [生成详细的模块审查报告]
+
+正在保存报告...
+
+✅ 审查报告已保存: reviews/review_local_Assets-Scripts-Combat_20260114.md
 ```
 
 ### 示例 5: 快速扫描大型项目
@@ -794,6 +924,10 @@ Claude: 正在快速扫描项目（仅检查严重问题）...
 ...
 
 建议：运行完整分析以获取更详细的报告
+
+正在保存报告...
+
+✅ 审查报告已保存: reviews/review_local_quick-scan_20260114.md
 ```
 
 ### 示例 6: 生成依赖关系图
@@ -817,19 +951,26 @@ Claude: 正在生成项目依赖关系图...
 建议重构这些循环依赖以提高代码可维护性。
 
 [同时生成文本报告]
+
+正在保存报告...
+
+✅ 审查报告已保存: reviews/review_local_dependency-graph_20260114.md
+✅ 依赖关系图已保存: reviews/dependency_graph_20260114.svg
 ```
 
 ## 注意事项
 
 ### GitLab Commit 审查
 - 确保 GitLab 访问权限已正确配置
-- 审查报告会保存在当前目录的 `reviews/` 文件夹
+- **所有审查报告都必须保存在 `reviews/` 文件夹下**
+- 报告文件名格式：`review_<identifier>_<date>.md`
 - 大型 commit（>100 个文件变更）会进行分批分析
 
 ### 本地工程分析
 - 确保在 Unity 项目根目录（包含 Assets 文件夹）或其子目录运行
 - 首次运行大型项目时建议使用 `--depth quick` 快速了解问题
-- 分析报告默认保存在 `reviews/local_YYYYMMDD_HHMMSS/` 文件夹
+- **所有分析报告都必须保存在 `reviews/` 文件夹下**
+- 报告文件名格式：`review_local_<path-description>_<date>.md`
 - 依赖关系图生成需要额外的 graphviz 库：`pip install graphviz`
 - 可以使用 `--exclude` 排除 Tests、Editor 等不需要分析的目录
 - HTML 格式报告支持交互式查看和问题导航
@@ -839,3 +980,6 @@ Claude: 正在生成项目依赖关系图...
 - 对于 .cs 文件，会进行完整的代码质量检查
 - 分析过程中会创建临时缓存以加速后续分析
 - 支持多线程分析以提高大型项目的扫描速度
+- **重要：每次生成审查报告后都必须保存为 markdown 文件**
+- **保存报告时使用 Write 工具，不要使用 Bash 命令**
+- **保存成功后，向用户明确显示保存的文件路径**
