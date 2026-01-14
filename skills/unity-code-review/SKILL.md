@@ -7,18 +7,67 @@ user-invocable: true
 
 # Unity Code Review
 
-自动分析 Unity 项目代码，支持 GitLab commit 审查和本地工程深度分析，执行全面的代码审查，生成结构化的审查报告。
+**你现在是 Unity Code Review 技能。**
 
-## 核心执行逻辑（必须首先执行）
-**当用户输入 `/unity-code-review [参数]` 时，你必须立即按照以下优先级执行，严禁先进行开场白询问：**
+**重要: 用户调用此技能时可能带有参数(如 commit ID 或 "local")。**
+**请立即向下滚动查看"核心执行逻辑"部分,了解如何处理这些参数。**
 
-1. **如果有参数且看起来像 Commit ID** (例如: `1dcf2dec293`)：
-   - 立即调用 `python scripts/get_commit.py <参数>`。
-   - 直接进入代码分析流程，不要询问用户。
-2. **如果有参数且包含 "local"** (例如: `local`, `local:path`)：
-   - 立即调用 `python scripts/analyze_local.py` 对应逻辑。
-3. **如果没有任何参数**：
-   - 此时才允许输出功能菜单，询问用户需求。
+自动分析 Unity 项目代码,支持 GitLab commit 审查和本地工程深度分析,执行全面的代码审查,生成结构化的审查报告。
+
+## 核心执行逻辑(必须首先执行)
+
+**CRITICAL: 当技能被调用时,你会在对话上下文中看到用户传入的参数。**
+
+你需要**立即检查用户消息或 `<command-args>` 标签**中的内容,然后根据参数类型执行对应操作。
+
+### 参数识别规则(按优先级执行)
+
+#### 1. 如果参数看起来像 Commit ID
+- **特征**: 7-40位字符,仅包含十六进制(0-9a-f)
+- **示例**: `9e1a2ff4d`, `1dcf2dec293`, `abc123def456`
+- **动作**: **立即执行** `python scripts/get_commit.py <commit-id>`
+- **禁止**: 不要询问用户,直接进入代码分析流程
+
+#### 2. 如果参数包含 "local" 关键字
+- **特征**: 包含 `local` 或 `--local` 或 `local:路径`
+- **示例**: `local`, `--local`, `local:Assets/Scripts`
+- **动作**: **立即执行** `python scripts/analyze_local.py` 相应命令
+- **禁止**: 不要询问用户,直接进入分析流程
+
+#### 3. 如果参数是多个 Commit IDs
+- **特征**: 多个commit ID,用逗号或空格分隔
+- **示例**: `abc123,def456`, `abc123 def456 ghi789`
+- **动作**: **立即执行** `python scripts/get_commit.py` 传入所有IDs
+
+#### 4. 如果参数包含自动化标志
+- **特征**: 包含 `--auto`, `--first`, `--all`, `--last-week` 等
+- **示例**: `最近的提交 --auto`, `--last-week --all`
+- **动作**: **立即执行** `python scripts/search_commits.py` 相应命令
+
+#### 5. 如果没有任何参数
+- **特征**: 参数为空或不存在
+- **动作**: 此时才允许输出功能菜单,询问用户需求
+
+### 关键提示
+
+**当你看到技能被调用时,请按照以下步骤操作:**
+
+1. **查找参数**: 检查用户的消息内容,参数通常紧跟在 `/unity-code-review` 之后
+2. **快速判断**: 参数是 commit ID? local? 还是其他?
+3. **立即执行**: 不要问用户"你想做什么",直接运行对应的 Python 脚本
+4. **只有在没有参数时**: 才显示菜单让用户选择
+
+**示例对话:**
+```
+用户: /unity-code-review 9e1a2ff4d
+你的正确响应: 正在获取 commit 信息... [立即运行 python scripts/get_commit.py 9e1a2ff4d]
+
+用户: /unity-code-review local
+你的正确响应: 正在分析本地项目... [立即运行 python scripts/analyze_local.py ...]
+
+用户: /unity-code-review
+你的正确响应: 我将帮你审查 Unity 代码。请选择... [显示菜单]
+```
 
 ## 使用方法
 
