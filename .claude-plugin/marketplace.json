@@ -11,12 +11,12 @@
   },
   "plugins": [
     {
-      "name": "unity-code-reivew",
+      "name": "unity-code-review",
       "description": "",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/unity-code-reivew"
+        "./skills/unity-code-review"
       ]
     }
   ]
