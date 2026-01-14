@@ -9,7 +9,23 @@ user-invocable: true
 
 自动分析 Unity 项目代码，支持 GitLab commit 审查和本地工程深度分析，执行全面的代码审查，生成结构化的审查报告。
 
+## 核心执行逻辑（必须首先执行）
+**当用户输入 `/unity-code-review [参数]` 时，你必须立即按照以下优先级执行，严禁先进行开场白询问：**
+
+1. **如果有参数且看起来像 Commit ID** (例如: `1dcf2dec293`)：
+   - 立即调用 `python scripts/get_commit.py <参数>`。
+   - 直接进入代码分析流程，不要询问用户。
+2. **如果有参数且包含 "local"** (例如: `local`, `local:path`)：
+   - 立即调用 `python scripts/analyze_local.py` 对应逻辑。
+3. **如果没有任何参数**：
+   - 此时才允许输出功能菜单，询问用户需求。
+
 ## 使用方法
+
+### 模式匹配
+
+- **模式**: `/unity-code-review <commit-id>,[<commit-id2>,<commit-id3>...]`
+- **模式**: `/unity-code-review 自然语言参数`
 
 ### GitLab Commit 审查
 
