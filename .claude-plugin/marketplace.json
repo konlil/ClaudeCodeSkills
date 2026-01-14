@@ -1,0 +1,23 @@
+{
+  "name": "konlil-skills",
+  "owner": {
+    "name": "konlil",
+    "email": "konlil@163.com"
+  },
+  "metadata": {
+    "description": "konlil's claude code skills for AI applications",
+    "version": "1.0.0",
+    "license": "CC BY-NC-SA 4.0"
+  },
+  "plugins": [
+    {
+      "name": "unity-code-reivew",
+      "description": "",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/unity-code-reivew"
+      ]
+    }
+  ]
+}
